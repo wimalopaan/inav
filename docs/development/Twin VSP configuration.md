@@ -1,5 +1,7 @@
 # Twin VSP firmware configuration
 
+Language: **English** | [Deutsch](Twin%20VSP%20configuration.de.md)
+
 Use the CLI tab of the INAV Configurator. Twin VSP controls two
 standard PWM ESCs and four PWM servos without `mmix` or `smix` rules. Both ESCs
 receive the same throttle command. Pitch commands fore/aft thrust, roll
@@ -18,6 +20,7 @@ feature -REVERSIBLE_MOTORS
 set vsp_drive_profile = TWIN_VSP
 vsp_preset TRANSVERSE 240
 set vsp_1_angle = 90
+set vsp_2_angle = 0
 set vsp_1_sway_reversed = ON
 set vsp_1_ring_limit = 70
 get vsp_
@@ -46,6 +49,33 @@ to their common stop pulse. With low throttle the ESCs stay stopped even when
 armed; the servos can still be tested. Disarming or losing the RC link stops
 the ESCs and returns all four servos to their configured centres. After a link
 loss, disarm and rearm before driving again.
+
+## Transverse installation example: Bauer-Modelle VSP
+
+![Top view of two transversely installed Bauer-Modelle VSP drives with X/Y coordinates and independent mounting angles](assets/twin-vsp-transverse.svg)
+
+The dot inside each drive outline marks the rotor centre, not a servo or motor
+shaft. This is an INAV setup example, not a manufacturer's drawing: the 240 mm
+spacing and the mounting angles are examples, not product dimensions or
+recommendations.
+
+- **Position:** Measure X and Y from the boat's centre of gravity with the
+  boat loaded for operation. Positive X points to the bow; positive Y points
+  to starboard. For the symmetric layout shown, `vsp_preset TRANSVERSE 240`
+  sets VSP 1 to `(0, -120)` and VSP 2 to `(0, +120)` in millimetres. If the
+  rotor centres are both 40 mm behind the centre of gravity, set `vsp_1_x`
+  and `vsp_2_x` to `-40` after applying the preset.
+- **Mounting angle:** Viewed from above with the bow up, measure clockwise
+  from the boat's +X direction to the drive's local `+surge` direction (solid blue
+  arrow). Enter that angle separately for each drive: `0` is bow, `90`
+  starboard, `-90` port, and `180` stern. In the drawing, set
+  `vsp_1_angle = 90` and `vsp_2_angle = 0`. The angle describes the installed
+  orientation of the control axes, not the rotor's rotation direction or the
+  position of the drive in the hull.
+- **Servo directions and travel:** Map each servo to its local `surge` or
+  `sway` axis. If an axis moves the wrong way, change its `_reversed` setting,
+  not the mounting angle. Check both axes together with ESC power disconnected
+  and set each `_ring_limit` so the linkage does not bind at diagonal commands.
 
 ## Navigation modes
 

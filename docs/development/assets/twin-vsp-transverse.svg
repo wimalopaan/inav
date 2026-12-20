@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">Transverse installation of two Bauer-Modelle VSP drives</title>
+  <desc id="desc">Top view with the bow up. The port rotor centre is 120 mm left of the centre of gravity, and the starboard rotor centre is 120 mm right. Both are at X zero. Port local surge points to starboard (plus 90 degrees); starboard local surge points forward (zero degrees). Dashed arrows show local sway, and a dimension line shows the 240 mm spacing.</desc>
+  <defs>
+    <marker id="boat-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
+    </marker>
+    <marker id="drive-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#0369a1"/>
+    </marker>
+    <marker id="angle-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#9a3412"/>
+    </marker>
+  </defs>
+  <rect width="760" height="500" rx="10" fill="#fff"/>
+  <path d="M380 65Q630 112 630 260V440H130V260Q130 112 380 65Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <g fill="none" stroke="#475569" stroke-width="1.5">
+    <path d="M380 268V91" marker-end="url(#boat-arrow)"/>
+    <path d="M380 268H670" marker-end="url(#boat-arrow)"/>
+    <path d="M96 268H380" stroke-dasharray="5 5"/>
+  </g>
+  <g fill="#dbeafe" stroke="#0369a1" stroke-width="2">
+    <circle cx="215" cy="268" r="35"/>
+    <circle cx="545" cy="268" r="35"/>
+  </g>
+  <g fill="none" stroke="#9a3412" stroke-width="2">
+    <path d="M215 268V193" stroke-dasharray="4 4"/>
+    <path d="M215 213A55 55 0 0 1 270 263" marker-end="url(#angle-arrow)"/>
+  </g>
+  <g fill="none" stroke="#0369a1" stroke-width="2.5" marker-end="url(#drive-arrow)">
+    <path d="M215 268H299"/>
+    <path d="M215 268V332" stroke-dasharray="5 4"/>
+    <path d="M545 268V201"/>
+    <path d="M545 268H614" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="#0f172a">
+    <circle cx="215" cy="268" r="4"/>
+    <circle cx="380" cy="268" r="5"/>
+    <circle cx="545" cy="268" r="4"/>
+  </g>
+  <g fill="none" stroke="#475569" stroke-width="1.5">
+    <path d="M215 348V414M545 348V414" stroke-dasharray="4 4"/>
+    <path d="M215 405H545M209 411L221 399M539 411L551 399"/>
+  </g>
+  <g font-family="sans-serif" font-size="15" fill="#0f172a">
+    <text x="380" y="31" text-anchor="middle" font-size="21" font-weight="bold">Twin Bauer-Modelle VSP | transverse installation</text>
+    <text x="380" y="54" text-anchor="middle">Top view, schematic (not to scale)</text>
+    <text x="392" y="113">+X / bow</text>
+    <text x="680" y="273">+Y</text>
+    <text x="380" y="294" text-anchor="middle">CoG (0, 0)</text>
+    <text x="30" y="252">Port</text>
+    <text x="650" y="252">Starboard</text>
+    <text x="215" y="164" text-anchor="middle" font-weight="bold">VSP 1: port</text>
+    <text x="215" y="185" text-anchor="middle">X = 0, Y = -120 mm</text>
+    <text x="545" y="164" text-anchor="middle" font-weight="bold">VSP 2: starboard</text>
+    <text x="545" y="185" text-anchor="middle">X = 0, Y = +120 mm</text>
+    <text x="265" y="225" fill="#9a3412">+90°</text>
+    <text x="557" y="219" fill="#9a3412">0°</text>
+    <text x="380" y="395" text-anchor="middle">240 mm between rotor centres</text>
+    <text x="380" y="474" text-anchor="middle" fill="#0369a1">Solid blue: local +surge   |   Dashed blue: local +sway</text>
+  </g>
+</svg>
