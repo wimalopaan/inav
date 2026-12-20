@@ -61,6 +61,7 @@
 
 #include "flight/mixer.h"
 #include "flight/servos.h"
+#include "flight/vsp_config.h"
 #include "flight/pid.h"
 #include "flight/imu.h"
 #include "flight/failsafe.h"
@@ -264,7 +265,8 @@ void validateAndFixConfig(void)
     }
 #endif
 
-    if (settingsValidate(NULL)) {
+    // The Twin VSP profile is configuration-only until a dedicated output path is available.
+    if (settingsValidate(NULL) && vspConfig()->driveProfile == VSP_DRIVE_STANDARD) {
         DISABLE_ARMING_FLAG(ARMING_DISABLED_INVALID_SETTING);
     } else {
         ENABLE_ARMING_FLAG(ARMING_DISABLED_INVALID_SETTING);

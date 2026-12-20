@@ -30,6 +30,8 @@ tables:
     values: ["STANDARD", "ONESHOT125", "MULTISHOT", "BRUSHED", "DSHOT150", "DSHOT300", "DSHOT600"]
   - name: servo_protocol
     values: ["PWM", "SBUS", "SBUS_PWM"]
+  - name: vsp_drive_profile
+    values: ["STANDARD", "TWIN_VSP"]
   - name: failsafe_procedure
     values: ["LAND", "DROP", "RTH", "NONE"]
   - name: current_sensor
@@ -1361,6 +1363,104 @@ groups:
         default_value: 15
         min: 1
         max: 60
+
+  - name: PG_VSP_CONFIG
+    type: vspConfig_t
+    headers: ["flight/vsp_config.h", "flight/servos.h"]
+    members:
+      - name: vsp_drive_profile
+        description: "Twin VSP configuration for BOAT. TWIN_VSP prevents arming until VSP output is implemented."
+        default_value: STANDARD
+        field: driveProfile
+        table: vsp_drive_profile
+      - name: vsp_1_x
+        description: "VSP 1 position relative to the centre of gravity in mm, positive forward."
+        field: unit[0].xMm
+        default_value: 0
+        min: VSP_MIN_OFFSET_MM
+        max: VSP_MAX_OFFSET_MM
+      - name: vsp_1_y
+        description: "VSP 1 position relative to the centre of gravity in mm, positive to starboard."
+        field: unit[0].yMm
+        default_value: -50
+        min: VSP_MIN_OFFSET_MM
+        max: VSP_MAX_OFFSET_MM
+      - name: vsp_1_angle
+        description: "VSP 1 mounting angle in degrees, 0 forward and +90 starboard."
+        field: unit[0].angleDeg
+        default_value: 0
+        min: VSP_MIN_ANGLE_DEG
+        max: VSP_MAX_ANGLE_DEG
+      - name: vsp_1_surge_servo
+        description: "Zero-based servo channel for the local fore/aft axis of VSP 1."
+        field: unit[0].surgeServo
+        default_value: 0
+        max: VSP_MAX_SERVO_CHANNEL
+      - name: vsp_1_sway_servo
+        description: "Zero-based servo channel for the local transverse axis of VSP 1."
+        field: unit[0].swayServo
+        default_value: 1
+        max: VSP_MAX_SERVO_CHANNEL
+      - name: vsp_1_surge_reversed
+        description: "Reverse the local fore/aft servo of VSP 1."
+        field: unit[0].surgeReversed
+        default_value: OFF
+        type: bool
+      - name: vsp_1_sway_reversed
+        description: "Reverse the local transverse servo of VSP 1."
+        field: unit[0].swayReversed
+        default_value: OFF
+        type: bool
+      - name: vsp_1_ring_limit
+        description: "Maximum combined local axis deflection of VSP 1 as a percentage."
+        field: unit[0].ringLimit
+        default_value: 100
+        min: VSP_MIN_RING_LIMIT
+        max: VSP_MAX_RING_LIMIT
+      - name: vsp_2_x
+        description: "VSP 2 position relative to the centre of gravity in mm, positive forward."
+        field: unit[1].xMm
+        default_value: 0
+        min: VSP_MIN_OFFSET_MM
+        max: VSP_MAX_OFFSET_MM
+      - name: vsp_2_y
+        description: "VSP 2 position relative to the centre of gravity in mm, positive to starboard."
+        field: unit[1].yMm
+        default_value: 50
+        min: VSP_MIN_OFFSET_MM
+        max: VSP_MAX_OFFSET_MM
+      - name: vsp_2_angle
+        description: "VSP 2 mounting angle in degrees, 0 forward and +90 starboard."
+        field: unit[1].angleDeg
+        default_value: 0
+        min: VSP_MIN_ANGLE_DEG
+        max: VSP_MAX_ANGLE_DEG
+      - name: vsp_2_surge_servo
+        description: "Zero-based servo channel for the local fore/aft axis of VSP 2."
+        field: unit[1].surgeServo
+        default_value: 2
+        max: VSP_MAX_SERVO_CHANNEL
+      - name: vsp_2_sway_servo
+        description: "Zero-based servo channel for the local transverse axis of VSP 2."
+        field: unit[1].swayServo
+        default_value: 3
+        max: VSP_MAX_SERVO_CHANNEL
+      - name: vsp_2_surge_reversed
+        description: "Reverse the local fore/aft servo of VSP 2."
+        field: unit[1].surgeReversed
+        default_value: OFF
+        type: bool
+      - name: vsp_2_sway_reversed
+        description: "Reverse the local transverse servo of VSP 2."
+        field: unit[1].swayReversed
+        default_value: OFF
+        type: bool
+      - name: vsp_2_ring_limit
+        description: "Maximum combined local axis deflection of VSP 2 as a percentage."
+        field: unit[1].ringLimit
+        default_value: 100
+        min: VSP_MIN_RING_LIMIT
+        max: VSP_MAX_RING_LIMIT
 
   - name: PG_CONTROL_PROFILES
     type: controlConfig_t

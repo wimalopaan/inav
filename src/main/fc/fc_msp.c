@@ -80,6 +80,7 @@
 #include "flight/mixer.h"
 #include "flight/pid.h"
 #include "flight/servos.h"
+#include "flight/vsp_config.h"
 #include "flight/ez_tune.h"
 
 #include "config/config_eeprom.h"
@@ -2874,7 +2875,7 @@ static mspResult_e mspFcProcessInCommand(uint16_t cmdMSP, sbuf_t *src)
 #endif
 
     case MSP_EEPROM_WRITE:
-        if (!ARMING_FLAG(ARMED)) {
+        if (!ARMING_FLAG(ARMED) && !vspConfigError()) {
             suspendRxSignal();
             writeEEPROM();
             readEEPROM();

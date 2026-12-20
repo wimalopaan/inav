@@ -85,6 +85,7 @@ bool cliMode = false;
 #include "flight/mixer_profile.h"
 #include "flight/pid.h"
 #include "flight/servos.h"
+#include "flight/vsp_config.h"
 
 #include "io/asyncfatfs/asyncfatfs.h"
 #include "io/beeper.h"
@@ -3877,6 +3878,36 @@ static void cliBatch(char *cmdline)
 }
 #endif
 
+static void cliVspPreset(char *cmdline)
+{
+    char *saveptr;
+    const char *name = strtok_r(cmdline, " ", &saveptr);
+    const char *spacing = strtok_r(NULL, " ", &saveptr);
+    if (!name || !spacing || !sl_isdigit((unsigned char)*spacing) || strtok_r(NULL, " ", &saveptr)) {
+        cliShowParseError();
+        return;
+    }
+
+    vspLayout_e layout;
+    if (sl_strcasecmp(name, "TRANSVERSE") == 0) {
+        layout = VSP_LAYOUT_TRANSVERSE;
+    } else if (sl_strcasecmp(name, "LONGITUDINAL") == 0) {
+        layout = VSP_LAYOUT_LONGITUDINAL;
+    } else {
+        cliShowParseError();
+        return;
+    }
+
+    char *end;
+    const unsigned long spacingMm = strtoul(spacing, &end, 10);
+    if (*end || spacingMm > VSP_MAX_SPACING_MM || !vspApplyPreset(layout, spacingMm)) {
+        cliPrintErrorLinef("VSP spacing must be an integer from %d to %d mm", VSP_MIN_SPACING_MM, VSP_MAX_SPACING_MM);
+        return;
+    }
+
+    cliPrintLine("VSP positions updated");
+}
+
 static void cliSave(char *cmdline)
 {
     UNUSED(cmdline);
@@ -3888,6 +3919,12 @@ static void cliSave(char *cmdline)
         return;
     }
 #endif
+
+    const char *vspError = vspConfigError();
+    if (vspError) {
+        cliPrintErrorLinef("%s", vspError);
+        return;
+    }
 
     cliPrint("Saving");
     //copyCurrentProfileToProfileSlot(getConfigProfile();
@@ -4232,6 +4269,10 @@ static void cliStatus(char *cmdline)
             settingGetName(settingGet(invalidIndex), buf);
             cliPrintErrorLinef("Invalid setting: %s", buf);
         }
+    }
+    if (vspConfig()->driveProfile == VSP_DRIVE_TWIN) {
+        const char *vspError = vspConfigError();
+        cliPrintLine(vspError ? vspError : "Twin VSP: actuator output not implemented; arming disabled");
     }
 
 #if defined(USE_OSD)
@@ -4978,6 +5019,7 @@ const clicmd_t cmdTable[] = {
     CLI_COMMAND_DEF("temp_sensor", "change temp sensor settings", NULL, cliTempSensor),
 #endif
     CLI_COMMAND_DEF("version", "show version", NULL, cliVersion),
+    CLI_COMMAND_DEF("vsp_preset", "set VSP positions", "<TRANSVERSE|LONGITUDINAL> <spacing_mm>", cliVspPreset),
 #if defined(NAV_NON_VOLATILE_WAYPOINT_STORAGE) && defined(NAV_NON_VOLATILE_WAYPOINT_CLI)
     CLI_COMMAND_DEF("wp", "waypoint list", NULL, cliWaypoints),
 #endif
