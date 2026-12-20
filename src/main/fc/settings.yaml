@@ -1369,7 +1369,7 @@ groups:
     headers: ["flight/vsp_config.h", "flight/servos.h"]
     members:
       - name: vsp_drive_profile
-        description: "Twin VSP configuration for BOAT. TWIN_VSP prevents arming until VSP output is implemented."
+        description: "Twin VSP manual drive for BOAT: two standard PWM ESCs and four PWM servos. Reboot required."
         default_value: STANDARD
         field: driveProfile
         table: vsp_drive_profile

@@ -20,6 +20,7 @@
 #define VSP_MAX_SERVO_CHANNEL (MAX_SUPPORTED_SERVOS - 1)
 #define VSP_MIN_RING_LIMIT 1
 #define VSP_MAX_RING_LIMIT 100
+#define VSP_MOTOR_COUNT 2
 
 typedef enum {
     VSP_DRIVE_STANDARD,
@@ -51,3 +52,6 @@ PG_DECLARE(vspConfig_t, vspConfig);
 
 bool vspApplyPreset(vspLayout_e layout, unsigned spacingMm);
 const char *vspConfigError(void);
+void vspInit(void);
+const vspConfig_t *vspActiveConfig(void);
+bool vspConfigRequiresReboot(void);

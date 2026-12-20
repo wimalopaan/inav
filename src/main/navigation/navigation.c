@@ -49,6 +49,7 @@
 #include "flight/imu.h"
 #include "flight/mixer_profile.h"
 #include "flight/pid.h"
+#include "flight/vsp_config.h"
 #include "flight/wind_estimator.h"
 
 #include "io/beeper.h"
@@ -4394,6 +4395,10 @@ void applyWaypointNavigationAndAltitudeHold(void)
         return;
     }
 
+    if (vspActiveConfig()) {
+        return;
+    }
+
     /* Reset flags */
     posControl.flags.horizontalPositionDataConsumed = false;
     posControl.flags.verticalPositionDataConsumed = false;
@@ -4506,6 +4511,10 @@ void checkManualEmergencyLandingControl(bool forcedActivation)
 static navigationFSMEvent_t selectNavEventFromBoxModeInput(void)
 {
     static bool canActivateLaunchMode = false;
+
+    if (vspActiveConfig()) {
+        return NAV_FSM_EVENT_SWITCH_TO_IDLE;
+    }
 
     //We can switch modes only when ARMED
     if (ARMING_FLAG(ARMED)) {
@@ -4768,6 +4777,10 @@ navArmingBlocker_e navigationIsBlockingArming(bool *usedBypass)
 
     if (usedBypass) {
         *usedBypass = false;
+    }
+
+    if (vspActiveConfig()) {
+        return NAV_ARMING_BLOCKER_NONE;
     }
 
     // Apply extra arming safety only if pilot has any of GPS modes configured

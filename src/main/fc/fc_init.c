@@ -98,6 +98,7 @@
 #include "flight/power_limits.h"
 #include "flight/rpm_filter.h"
 #include "flight/servos.h"
+#include "flight/vsp_config.h"
 #include "flight/ez_tune.h"
 
 #include "io/asyncfatfs/asyncfatfs.h"
@@ -310,6 +311,7 @@ void init(void)
 
     // Initialize servo and motor mixers
     // This needs to be called early to set up platform type correctly and count required motors & servos
+    vspInit();
     mixerConfigInit();
 
     // Some sanity checking

@@ -14,6 +14,7 @@
 #include "common/axis.h"
 #include "flight/pid.h"
 #include "flight/servos.h"
+#include "flight/vsp_config.h"
 #include "flight/failsafe.h"
 #include "navigation/navigation.h"
 #include "navigation/navigation_private.h"
@@ -192,7 +193,7 @@ bool mixerATUpdateState(mixerProfileATRequest_e required_action)
 
 bool checkMixerProfileHotSwitchAvalibility(void)
 {
-    if (MAX_MIXER_PROFILE_COUNT != 2)
+    if (MAX_MIXER_PROFILE_COUNT != 2 || vspActiveConfig())
     {
         return false;
     }

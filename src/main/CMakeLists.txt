@@ -344,6 +344,8 @@ main_sources(COMMON_SRC
     flight/servos.h
     flight/vsp_config.c
     flight/vsp_config.h
+    flight/vsp_mixer.c
+    flight/vsp_mixer.h
     flight/mixer_profile.c
     flight/mixer_profile.h
     flight/wind_estimator.c

@@ -4270,9 +4270,10 @@ static void cliStatus(char *cmdline)
             cliPrintErrorLinef("Invalid setting: %s", buf);
         }
     }
-    if (vspConfig()->driveProfile == VSP_DRIVE_TWIN) {
+    if (vspConfig()->driveProfile == VSP_DRIVE_TWIN || vspActiveConfig()) {
         const char *vspError = vspConfigError();
-        cliPrintLine(vspError ? vspError : "Twin VSP: actuator output not implemented; arming disabled");
+        cliPrintLine(vspError ? vspError : vspConfigRequiresReboot() ?
+            "Twin VSP: reboot required after profile change" : "Twin VSP: manual control only");
     }
 
 #if defined(USE_OSD)

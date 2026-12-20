@@ -265,8 +265,7 @@ void validateAndFixConfig(void)
     }
 #endif
 
-    // The Twin VSP profile is configuration-only until a dedicated output path is available.
-    if (settingsValidate(NULL) && vspConfig()->driveProfile == VSP_DRIVE_STANDARD) {
+    if (settingsValidate(NULL) && !vspConfigError() && !vspConfigRequiresReboot()) {
         DISABLE_ARMING_FLAG(ARMING_DISABLED_INVALID_SETTING);
     } else {
         ENABLE_ARMING_FLAG(ARMING_DISABLED_INVALID_SETTING);

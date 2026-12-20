@@ -85,6 +85,7 @@
 #include "flight/mixer_profile.h"
 #include "flight/mixer.h"
 #include "flight/servos.h"
+#include "flight/vsp_mixer.h"
 #include "flight/pid.h"
 #include "flight/imu.h"
 #include "flight/rate_dynamics.h"
@@ -390,19 +391,20 @@ static void processPilotAndFailSafeActions(float dT)
         failsafeApplyControlInput();
     }
     else {
+        const bool manualControl = FLIGHT_MODE(MANUAL_MODE) || vspActiveConfig();
         // Compute ROLL PITCH and YAW command.
         // Only recompute when the RX task has delivered new data (~50 Hz).
         {
             static int16_t cachedCmd[3] = {0, 0, 0};
             if (isRXDataNew) {
                 cachedCmd[ROLL]  = getAxisRcCommand(rxGetChannelValue(ROLL),
-                    FLIGHT_MODE(MANUAL_MODE) ? currentControlProfile->manual.rcExpo8 : currentControlProfile->stabilized.rcExpo8,
+                    manualControl ? currentControlProfile->manual.rcExpo8 : currentControlProfile->stabilized.rcExpo8,
                     rcControlsConfig()->deadband);
                 cachedCmd[PITCH] = getAxisRcCommand(rxGetChannelValue(PITCH),
-                    FLIGHT_MODE(MANUAL_MODE) ? currentControlProfile->manual.rcExpo8 : currentControlProfile->stabilized.rcExpo8,
+                    manualControl ? currentControlProfile->manual.rcExpo8 : currentControlProfile->stabilized.rcExpo8,
                     rcControlsConfig()->deadband);
                 cachedCmd[YAW]   = -getAxisRcCommand(rxGetChannelValue(YAW),
-                    FLIGHT_MODE(MANUAL_MODE) ? currentControlProfile->manual.rcYawExpo8 : currentControlProfile->stabilized.rcYawExpo8,
+                    manualControl ? currentControlProfile->manual.rcYawExpo8 : currentControlProfile->stabilized.rcYawExpo8,
                     rcControlsConfig()->yaw_deadband);
             }
             rcCommand[ROLL]  = cachedCmd[ROLL];
@@ -411,7 +413,7 @@ static void processPilotAndFailSafeActions(float dT)
         }
 
         // Apply manual control rates
-        if (FLIGHT_MODE(MANUAL_MODE)) {
+        if (manualControl) {
             rcCommand[ROLL] = rcCommand[ROLL] * currentControlProfile->manual.rates[FD_ROLL] / 100L;
             rcCommand[PITCH] = rcCommand[PITCH] * currentControlProfile->manual.rates[FD_PITCH] / 100L;
             rcCommand[YAW] = rcCommand[YAW] * currentControlProfile->manual.rates[FD_YAW] / 100L;
@@ -438,7 +440,7 @@ static void processPilotAndFailSafeActions(float dT)
             failsafeUpdateRcCommandValues();
         }
 
-        if (FLIGHT_MODE(HEADFREE_MODE)) {
+        if (FLIGHT_MODE(HEADFREE_MODE) && !vspActiveConfig()) {
             const float radDiff = degreesToRadians(DECIDEGREES_TO_DEGREES(attitude.values.yaw) - headFreeModeHold);
             const float cosDiff = cos_approx(radDiff);
             const float sinDiff = sin_approx(radDiff);
@@ -995,8 +997,12 @@ void taskMainPidLoop(timeUs_t currentTimeUs)
     mixTable();
 
     if (isMixerUsingServos()) {
-        servoMixer(dT);
-        processServoAutotrim(dT);
+        if (vspActiveConfig()) {
+            vspMixServos();
+        } else {
+            servoMixer(dT);
+            processServoAutotrim(dT);
+        }
     }
 
     //Servos should be filtered or written only when mixer is using servos or special feaures are enabled

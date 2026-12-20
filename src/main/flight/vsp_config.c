@@ -6,9 +6,14 @@
 
 #include "platform.h"
 
+#include <string.h>
+
 #include "common/utils.h"
+#include "config/feature.h"
 #include "config/parameter_group_ids.h"
+#include "drivers/pwm_mapping.h"
 #include "fc/config.h"
+#include "fc/rc_controls.h"
 #include "flight/mixer_profile.h"
 #include "flight/vsp_config.h"
 
@@ -21,6 +26,20 @@ PG_RESET_TEMPLATE(vspConfig_t, vspConfig,
         { .yMm =  50, .surgeServo = 2, .swayServo = 3, .ringLimit = VSP_MAX_RING_LIMIT },
     },
 );
+
+static vspConfig_t activeConfig;
+static bool initialized;
+
+void vspInit(void)
+{
+    memcpy(&activeConfig, vspConfig(), sizeof(activeConfig));
+    initialized = true;
+}
+
+const vspConfig_t *vspActiveConfig(void)
+{
+    return activeConfig.driveProfile == VSP_DRIVE_TWIN ? &activeConfig : NULL;
+}
 
 bool vspApplyPreset(vspLayout_e layout, unsigned spacingMm)
 {
@@ -59,6 +78,19 @@ const char *vspConfigError(void)
     if (mixerConfig()->platformType != PLATFORM_BOAT) {
         return "Twin VSP requires platform_type = BOAT";
     }
+    if (motorConfig()->motorPwmProtocol != PWM_TYPE_STANDARD ||
+        servoConfig()->servo_protocol != SERVO_TYPE_PWM ||
+        featureConfigured(FEATURE_REVERSIBLE_MOTORS) ||
+        !featureConfigured(FEATURE_PWM_OUTPUT_ENABLE)) {
+        return "Twin VSP requires standard motor PWM, servo PWM and PWM outputs enabled, without 3D";
+    }
+    if (failsafeConfig()->failsafe_procedure != FAILSAFE_PROCEDURE_DROP_IT ||
+        failsafeConfig()->failsafe_min_distance != 0) {
+        return "Twin VSP requires failsafe DROP and failsafe_min_distance = 0";
+    }
+    if (armingConfig()->fixed_wing_auto_arm) {
+        return "Twin VSP requires fixed_wing_auto_arm = OFF";
+    }
 
     if (unit[0].xMm == unit[1].xMm && unit[0].yMm == unit[1].yMm) {
         return "VSP positions must differ";
@@ -86,4 +118,11 @@ const char *vspConfigError(void)
     }
 
     return NULL;
+}
+
+bool vspConfigRequiresReboot(void)
+{
+    return initialized &&
+        (vspActiveConfig() || vspConfig()->driveProfile == VSP_DRIVE_TWIN) &&
+        memcmp(&activeConfig, vspConfig(), sizeof(activeConfig)) != 0;
 }

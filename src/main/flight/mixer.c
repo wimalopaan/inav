@@ -50,6 +50,7 @@
 #include "flight/mixer.h"
 #include "flight/pid.h"
 #include "flight/servos.h"
+#include "flight/vsp_mixer.h"
 
 #include "navigation/navigation.h"
 
@@ -116,6 +117,10 @@ int getThrottleIdleValue(void)
 
 static void computeMotorCount(void)
 {
+    if (vspActiveConfig()) {
+        motorCount = VSP_MOTOR_COUNT;
+        return;
+    }
     static bool firstRun = true;
     if (!firstRun) {
         return;
@@ -488,6 +493,15 @@ static int getReversibleMotorsThrottleDeadband(void)
 
 void FAST_CODE mixTable(void)
 {
+    if (vspActiveConfig()) {
+        mixerThrottleCommand = vspPilotHasControl() && !throttleStickIsLow()
+            ? constrain(rcCommand[THROTTLE], motorZeroCommand, getMaxThrottle()) : motorZeroCommand;
+        motorMixRange = 0;
+        for (unsigned i = 0; i < VSP_MOTOR_COUNT; i++) {
+            motor[i] = mixerThrottleCommand;
+        }
+        return;
+    }
 #ifdef USE_DSHOT
     if (FLIGHT_MODE(TURTLE_MODE)) {
         applyTurtleModeToMotors();

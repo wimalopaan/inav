@@ -28,6 +28,7 @@
 #include "common/axis.h"
 #include "common/filter.h"
 #include "common/maths.h"
+#include "common/utils.h"
 #include "programming/global_variables.h"
 
 #include "config/config_reset.h"
@@ -53,6 +54,7 @@
 #include "flight/mixer.h"
 #include "flight/pid.h"
 #include "flight/servos.h"
+#include "flight/vsp_mixer.h"
 
 #include "io/gps.h"
 
@@ -152,6 +154,21 @@ void computeServoCount(void)
     }
     minServoIndex = 255;
     maxServoIndex = 0;
+    const vspConfig_t *vsp = vspActiveConfig();
+    if (vsp) {
+        for (unsigned i = 0; i < ARRAYLEN(vsp->unit); i++) {
+            const unsigned channels[] = { vsp->unit[i].surgeServo, vsp->unit[i].swayServo };
+            for (unsigned axis = 0; axis < ARRAYLEN(channels); axis++) {
+                if (channels[axis] < MAX_SUPPORTED_SERVOS) {
+                    minServoIndex = MIN(minServoIndex, channels[axis]);
+                    maxServoIndex = MAX(maxServoIndex, channels[axis]);
+                    mixerUsesServos = true;
+                }
+            }
+        }
+        firstRun = false;
+        return;
+    }
     for (int j = 0; j < MAX_MIXER_PROFILE_COUNT; j++) {
         for (int i = 0; i < MAX_SERVO_RULES; i++) {
             // check if done
@@ -278,7 +295,10 @@ static void filterServos(void)
 
 void writeServos(void)
 {
-    filterServos();
+    // Filtering individual axes after allocation can take the vector outside its ring.
+    if (!vspActiveConfig()) {
+        filterServos();
+    }
 
 #if !defined(SITL_BUILD)
     int servoIndex = 0;
