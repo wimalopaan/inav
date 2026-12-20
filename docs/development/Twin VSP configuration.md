@@ -1,10 +1,9 @@
 # Twin VSP firmware configuration
 
-Use the CLI tab of the INAV Configurator. Twin VSP provides manual control of two
+Use the CLI tab of the INAV Configurator. Twin VSP controls two
 standard PWM ESCs and four PWM servos without `mmix` or `smix` rules. Both ESCs
 receive the same throttle command. Pitch commands fore/aft thrust, roll
-commands lateral thrust, and yaw commands rotation. Heading hold, position
-hold, missions and RTH are not supported in this mode. Save and reboot after
+commands lateral thrust, and yaw commands rotation in manual mode. Save and reboot after
 configuration; save `STANDARD` and reboot to return to the normal mixer.
 
 ```text
@@ -48,6 +47,32 @@ armed; the servos can still be tested. Disarming or losing the RC link stops
 the ESCs and returns all four servos to their configured centres. After a link
 loss, disarm and rearm before driving again.
 
+## Navigation modes
+
+Assign the switches in the INAV Configurator's Modes tab. Switch all navigation
+modes off before arming. Calibrate the accelerometer and compass before testing.
+All three modes require a compass; the GPS course over ground is not used as
+the vessel's heading. Enable and configure GPS before assigning position hold
+or waypoint mode.
+
+| Mode in Configurator | Twin VSP behavior |
+| --- | --- |
+| `NAV COURSE HOLD` | Holds the current bow heading; pitch and roll remain manual. Yaw input lets the pilot turn and sets a new heading when released. |
+| `NAV POSHOLD` | Captures the current position and corrects horizontally. Requires a valid GPS fix and position/velocity estimate. Combine with `NAV COURSE HOLD` to hold the bow heading as well. |
+| `NAV WP` | Follows a loaded mission of plain `WAYPOINT` actions with a valid GPS fix and position/velocity estimate. Altitude and other action types are not supported. The boat slows near each waypoint and stops at the final one; it does not switch to position hold or RTH. |
+
+Tune with `vsp_nav_max_speed` (default 80 cm/s), `vsp_nav_max_throttle`
+(default 35% of throttle travel), and `vsp_nav_heading_full_error`
+(default 60 degrees). Zero in any of these settings disables navigation.
+The throttle stick remains a second ceiling; low throttle always stops both
+ESCs. `nav_wp_radius` and `nav_wp_max_safe_distance` apply to waypoint missions.
+
+`MANUAL` returns control to the pilot. If a required estimate is lost, a
+mission is rejected, or the final waypoint is reached, both ESCs stop and
+the servos return to neutral. Turn all navigation switches off before
+reselecting an automatic mode. The CLI `status` shows the last navigation
+stop reason.
+
 ## NEXUS X / XR
 
 Leave UART1 unassigned, then select these timer modes in the CLI before saving:
@@ -68,7 +93,8 @@ With the default VSP servo assignments, the hardware mapping is:
 | ESC, AUX | ESC 1, ESC 2 |
 
 UART1 uses the AUX/SBUS pins, so use the built-in UART5 receiver on the XR or
-another free receiver port. Before powering the drives, test arm/disarm,
+another free receiver port. Use an external compass for navigation; the
+NEXUS X/XR has no onboard compass. Before powering the drives, test arm/disarm,
 stick directions, neutral positions and ring limits with ESC power
 disconnected. Verify that loss of the transmitter signal returns all four
 servos to neutral, then check the ESC stop pulse with propulsion unloaded.

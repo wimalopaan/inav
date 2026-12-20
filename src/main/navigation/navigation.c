@@ -57,6 +57,7 @@
 
 #include "navigation/navigation.h"
 #include "navigation/navigation_private.h"
+#include "navigation/navigation_vsp_control.h"
 #include "navigation/rth_trackback.h"
 
 #include "rx/rx.h"
@@ -3896,7 +3897,7 @@ int isGCSValid(void)
 bool navSetActiveWaypointIndex(uint8_t index)
 {
     // Must be armed and actively executing a WP mission
-    if (!ARMING_FLAG(ARMED) || !FLIGHT_MODE(NAV_WP_MODE)) {
+    if (vspActiveConfig() || !ARMING_FLAG(ARMED) || !FLIGHT_MODE(NAV_WP_MODE)) {
         return false;
     }
 
@@ -3928,7 +3929,7 @@ bool navSetActiveWaypointIndex(uint8_t index)
  */
 bool navSetCruiseHeading(int32_t headingCd)
 {
-    if (!ARMING_FLAG(ARMED)) {
+    if (vspActiveConfig() || !ARMING_FLAG(ARMED)) {
         return false;
     }
 
@@ -4377,6 +4378,11 @@ void applyWaypointNavigationAndAltitudeHold(void)
     // Reset all navigation requests - NAV controllers will set them if necessary
     DISABLE_STATE(NAV_MOTOR_STOP_OR_IDLE);
 
+    if (vspActiveConfig()) {
+        vspNavigationUpdate(currentTimeUs);
+        return;
+    }
+
     // No navigation when disarmed
     if (!ARMING_FLAG(ARMED)) {
         // If we are disarmed, abort forced RTH or Emergency Landing
@@ -4392,10 +4398,6 @@ void applyWaypointNavigationAndAltitudeHold(void)
         posControl.flags.sendToActive = false;
 #endif
 
-        return;
-    }
-
-    if (vspActiveConfig()) {
         return;
     }
 
@@ -4511,10 +4513,6 @@ void checkManualEmergencyLandingControl(bool forcedActivation)
 static navigationFSMEvent_t selectNavEventFromBoxModeInput(void)
 {
     static bool canActivateLaunchMode = false;
-
-    if (vspActiveConfig()) {
-        return NAV_FSM_EVENT_SWITCH_TO_IDLE;
-    }
 
     //We can switch modes only when ARMED
     if (ARMING_FLAG(ARMED)) {
@@ -4780,7 +4778,7 @@ navArmingBlocker_e navigationIsBlockingArming(bool *usedBypass)
     }
 
     if (vspActiveConfig()) {
-        return NAV_ARMING_BLOCKER_NONE;
+        return vspNavigationRequested() ? NAV_ARMING_BLOCKER_NAV_IS_ALREADY_ACTIVE : NAV_ARMING_BLOCKER_NONE;
     }
 
     // Apply extra arming safety only if pilot has any of GPS modes configured
@@ -4940,6 +4938,10 @@ void updateWaypointsAndNavigationMode(void)
 
     /* Update NAV ready status */
     updateReadyStatus();
+
+    if (vspActiveConfig()) {
+        return;
+    }
 
     // Update flight behaviour modifiers
     updateFlightBehaviorModifiers();

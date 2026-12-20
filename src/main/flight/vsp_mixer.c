@@ -19,7 +19,14 @@
 #include "flight/vsp_mixer.h"
 #include "rx/rx.h"
 
-void vspMix(const vspConfig_t *config, float surge, float sway, float yaw, vspVector_t vector[2])
+static float allocationScale = 1.0f;
+
+float vspGetAllocationScale(void)
+{
+    return allocationScale;
+}
+
+float vspMix(const vspConfig_t *config, float surge, float sway, float yaw, vspVector_t vector[2])
 {
     const vspUnitConfig_t *unit = config->unit;
     const float dx = unit[0].xMm - unit[1].xMm;
@@ -27,7 +34,7 @@ void vspMix(const vspConfig_t *config, float surge, float sway, float yaw, vspVe
     const float distance = sqrtf(dx * dx + dy * dy);
     vector[0] = vector[1] = (vspVector_t){0};
     if (distance == 0 || unit[0].ringLimit == 0 || unit[1].ringLimit == 0) {
-        return;
+        return 0.0f;
     }
 
     // Correct the yaw moment of the shared thrust with an equal and opposite force pair.
@@ -57,6 +64,7 @@ void vspMix(const vspConfig_t *config, float surge, float sway, float yaw, vspVe
         vector[i].surge = scale * (cosAngle * body[i].surge + sinAngle * body[i].sway);
         vector[i].sway = scale * (cosAngle * body[i].sway - sinAngle * body[i].surge);
     }
+    return scale;
 }
 
 int16_t vspServoPulse(unsigned channel, float value, bool reversed)
@@ -91,8 +99,10 @@ void vspMixServos(void)
 {
     const vspConfig_t *config = vspActiveConfig();
     vspVector_t vector[2] = {0};
+    allocationScale = 1.0f;
     if (vspPilotHasControl()) {
-        vspMix(config, rcCommand[PITCH] / 500.0f, rcCommand[ROLL] / 500.0f, -rcCommand[YAW] / 500.0f, vector);
+        allocationScale = vspMix(config, rcCommand[PITCH] / 500.0f, rcCommand[ROLL] / 500.0f,
+            -rcCommand[YAW] / 500.0f, vector);
     }
 
     for (unsigned i = 0; i < 2; i++) {

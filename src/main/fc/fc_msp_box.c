@@ -31,6 +31,7 @@
 #include "fc/runtime_config.h"
 #include "flight/mixer.h"
 #include "flight/mixer_profile.h"
+#include "flight/vsp_config.h"
 
 #include "io/osd.h"
 
@@ -218,12 +219,27 @@ void initActiveBoxIds(void)
         ADD_ACTIVE_BOX(BOXFPVANGLEMIX);
     }
 
+#if defined(USE_MAG) || defined(USE_GPS)
+    const bool twinVsp = vspActiveConfig() != NULL;
+#endif
+#ifdef USE_MAG
+    if (twinVsp) {
+        ADD_ACTIVE_BOX(BOXNAVCOURSEHOLD);
+#ifdef USE_GPS
+        if (feature(FEATURE_GPS)) {
+            ADD_ACTIVE_BOX(BOXNAVPOSHOLD);
+            ADD_ACTIVE_BOX(BOXNAVWP);
+        }
+#endif
+    }
+#endif
+
     bool navReadyAltControl = getHwBarometerStatus() != HW_SENSOR_NONE;
 #ifdef USE_GPS
     navReadyAltControl = navReadyAltControl || feature(FEATURE_GPS);
 
     const bool navFlowDeadReckoning = sensors(SENSOR_OPFLOW) && sensors(SENSOR_ACC) && positionEstimationConfig()->allow_dead_reckoning;
-    bool navReadyPosControl = sensors(SENSOR_ACC) && feature(FEATURE_GPS);
+    bool navReadyPosControl = !twinVsp && sensors(SENSOR_ACC) && feature(FEATURE_GPS);
 
     if (STATE(ALTITUDE_CONTROL) && navReadyAltControl && (navReadyPosControl || navFlowDeadReckoning)) {
         ADD_ACTIVE_BOX(BOXNAVPOSHOLD);

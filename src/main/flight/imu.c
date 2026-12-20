@@ -51,6 +51,7 @@
 #include "flight/mixer.h"
 #include "flight/mixer_profile.h"
 #include "flight/pid.h"
+#include "flight/vsp_config.h"
 #if defined(USE_WIND_ESTIMATOR)
 #include "flight/wind_estimator.h"
 #endif
@@ -804,7 +805,8 @@ static void imuCalculateEstimatedAttitude(float dT)
     bool useCOG = false;
     bool useCOGAcc = false;
 #if defined(USE_GPS)
-    bool canUseCOG = isGPSHeadingValid();
+    // A VSP boat can move sideways or astern without changing its heading.
+    bool canUseCOG = !vspActiveConfig() && isGPSHeadingValid();
 
     // Use compass (if available)
     if (canUseMAG) {

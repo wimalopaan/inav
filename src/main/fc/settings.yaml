@@ -1369,7 +1369,7 @@ groups:
     headers: ["flight/vsp_config.h", "flight/servos.h"]
     members:
       - name: vsp_drive_profile
-        description: "Twin VSP manual drive for BOAT: two standard PWM ESCs and four PWM servos. Reboot required."
+        description: "Twin VSP drive for BOAT: two standard PWM ESCs and four PWM servos. Reboot required."
         default_value: STANDARD
         field: driveProfile
         table: vsp_drive_profile
@@ -1461,6 +1461,26 @@ groups:
         default_value: 100
         min: VSP_MIN_RING_LIMIT
         max: VSP_MAX_RING_LIMIT
+
+  - name: PG_VSP_NAV_CONFIG
+    type: vspNavConfig_t
+    headers: ["navigation/navigation_vsp_control.h"]
+    members:
+      - name: vsp_nav_max_speed
+        description: "Maximum target speed for Twin VSP position hold and waypoint navigation [cm/s]. Zero disables VSP navigation."
+        field: maxSpeed
+        default_value: 80
+        max: 300
+      - name: vsp_nav_max_throttle
+        description: "Maximum throttle travel above min_command for Twin VSP navigation [%]. The throttle stick remains a lower ceiling when applicable. Zero disables VSP navigation."
+        field: maxThrottle
+        default_value: 35
+        max: 100
+      - name: vsp_nav_heading_full_error
+        description: "Heading error at which the Twin VSP proportional heading controller requests full yaw [degrees]. Zero disables VSP navigation."
+        field: headingFullError
+        default_value: 60
+        max: 180
 
   - name: PG_CONTROL_PROFILES
     type: controlConfig_t

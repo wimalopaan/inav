@@ -587,6 +587,8 @@ main_sources(COMMON_SRC
     navigation/navigation_pos_estimator_flow.c
     navigation/navigation_private.h
     navigation/navigation_rover_boat.c
+    navigation/navigation_vsp_control.c
+    navigation/navigation_vsp_control.h
     navigation/navigation_geozone.c
     navigation/sqrt_controller.c
     navigation/sqrt_controller.h

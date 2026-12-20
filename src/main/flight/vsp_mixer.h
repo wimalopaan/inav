@@ -13,7 +13,8 @@ typedef struct {
     float sway;
 } vspVector_t;
 
-void vspMix(const vspConfig_t *config, float surge, float sway, float yaw, vspVector_t vector[2]);
+float vspMix(const vspConfig_t *config, float surge, float sway, float yaw, vspVector_t vector[2]);
+float vspGetAllocationScale(void);
 int16_t vspServoPulse(unsigned channel, float value, bool reversed);
 bool vspPilotHasControl(void);
 void vspMixServos(void);

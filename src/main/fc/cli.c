@@ -86,6 +86,7 @@ bool cliMode = false;
 #include "flight/pid.h"
 #include "flight/servos.h"
 #include "flight/vsp_config.h"
+#include "navigation/navigation_vsp_control.h"
 
 #include "io/asyncfatfs/asyncfatfs.h"
 #include "io/beeper.h"
@@ -4273,7 +4274,11 @@ static void cliStatus(char *cmdline)
     if (vspConfig()->driveProfile == VSP_DRIVE_TWIN || vspActiveConfig()) {
         const char *vspError = vspConfigError();
         cliPrintLine(vspError ? vspError : vspConfigRequiresReboot() ?
-            "Twin VSP: reboot required after profile change" : "Twin VSP: manual control only");
+            "Twin VSP: reboot required after profile change" : "Twin VSP: drive profile active");
+        const char *vspNavStatus = vspNavigationStatus();
+        if (vspNavStatus) {
+            cliPrintLine(vspNavStatus);
+        }
     }
 
 #if defined(USE_OSD)
